@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funny Quiz Zone - For Farhan 🤪</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Card Container */
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 550px;
+            width: 90%;
+            animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            position: relative;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .badge {
+            background: #ff4757;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            height: 60px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn {
+            background-color: #2ed573;
+            color: white;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.15);
+            background-color: #26af5f;
+        }
+
+        #noBtn {
+            background-color: #ff4757;
+            color: white;
+            position: absolute;
+            left: 55%;
+        }
+
+        /* Success Box */
+        .result-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: #fff;
+            border: 5px solid #2ed573;
+            padding: 40px;
+            border-radius: 20px;
+            z-index: 100;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            transition: all 0.4s ease;
+            width: 85%;
+            max-width: 450px;
+        }
+
+        .result-box.active {
+            display: block;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .result-box h2 {
+            color: #2ed573;
+            margin: 15px 0;
+        }
+
+        .emoji-rain {
+            font-size: 3.5rem;
+            animation: bounce 0.5s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        /* Final Troll Box Style */
+        #finalTrollBox {
+            border-color: #ff4757;
+        }
+        #finalTrollBox h2 {
+            color: #ff4757;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <div class="badge" id="qCount">கேள்வி 1</div>
+        <h1 id="questionText">லோடிங்...</h1>
+        
+        <div class="btn-group">
+            <button class="btn" id="yesBtn" onclick="sayYes()">ஆமா! (Yes)</button>
+            <button class="btn" id="noBtn" onmouseover="moveNoButton()" onclick="moveNoButton()">இல்லை (No)</button>
+        </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <div class="emoji-rain">🤣🎉🔥</div>
+        <h2 id="replyTitle">உண்மை ஒத்துக்கொள்ளப்பட்டது!</h2>
+        <p id="replyText">பதில்</p>
+        <button class="btn" style="background:#764ba2; color:white; margin-top:20px;" onclick="nextQuestion()">அடுத்த கேள்வி ➡️</button>
+    </div>
+
+    <div class="result-box" id="finalTrollBox">
+        <div class="emoji-rain">😜😈😂</div>
+        <h2>தக் லைஃப் (Thug Life)!</h2>
+        <p>ஃபர்ஹான், உங்களைப் பத்தித் தெரிஞ்சுக்கத்தான் கேட்டேன், ஆனா இப்படிச் சொல்லுவீங்கன்னு எதிர்பார்க்கல! ஹாஹாஹா!</p>
+        <button class="btn" style="background:#ff4757; color:white; margin-top:20px;" onclick="location.reload()">மீண்டும் விளையாடு 😂</button>
+    </div>
+
+    <script>
+        // 10 ஃபன்னி கேள்விகள்
+        const funnyQuestions = [
+            { q: "நீங்க குளிக்கும் போது சோப்புக்கு பதிலா துணி துவைக்கிற சோப் போடுவீங்களா? 🧼", r: "அடப்பாவமே! அப்போ உடம்பு பளபளன்னு ஆகிடுமே!" },
+            { q: "உங்க மூளையை எப்போவாவது ஓப்பனிங் பண்ணாமலே OLX-ல விக்க ட்ரை பண்ணிருக்கீங்களா? 🧠", r: "ஆமா, ஏன்னா அது புதுசாவே அப்படியே இருக்குல்ல!" },
+            { q: "சாப்பிடும் போது தட்டை விட்டுட்டு கையை மட்டும் நக்குவீங்களா? 🍽️", r: "என்ன ஒரு அசுர பசி! கையை கடிச்சு விட்றாதீங்க!" },
+            { q: "நீங்க இன்னும் உங்க கட்டை விரலை வாயில வச்சு சப்பிக்கிட்டு தான் தூங்குறீங்களா? 👶", r: "பரவால, சின்ன குழந்தைனு நெனச்சு விட்றலாம்!" },
+            { q: "கோவத்துல கண்ணாடியை பார்த்து நீங்களே பயந்து ஓடிருக்கீங்களா? 🪞", r: "உங்க மூஞ்சிய பார்த்தா யாருக்கு தான் பயம் வராது!" },
+            { q: "எருமை மாட்டை பார்த்தா உங்களுக்கு 'உடன்பிறப்பே' உணர்ச்சி வருதா? 🦬", r: "பாசக்கார பயபுள்ள! போய் ஒரு கட்டிப்பிடி வைத்தியம் பண்ணுங்க!" },
+            { q: "ரொம்ப நாளா குளிக்காம நாரடிச்சு சுத்துறது நீங்க தானா? 🦨", r: "அய்யய்யோ! தள்ளி நில்லுங்கப்பா, நாற்றம் தாங்கல!" },
+            { q: "பொண்டாட்டி/அம்மாவுக்கு பயந்து பாத்திரம் தேய்க்கிற சங்கம் தலைவர் நீங்க தானா? 🍳", r: "வீட்டு வேலை செய்றது தப்பில்லை, வாழ்க சங்கம்!" },
+            { q: "சாப்பாட்டுல சிக்கன் பீஸ் இல்லைன்னா தட்டையே தூக்கி போட்டுட்டு அழுவீங்களா? 🍗", r: "சாப்பாட்டு ராமன்டா நீ! போய் லெக் பீஸ் சாப்பிடு!" },
+            { q: "பேய் படத்த தனியா பார்க்கும் போது பயத்துல பேண்ட்லயே உச்சா போயிருக்கீங்களா? 👻", r: "ஹாஹா! பயந்தாங்கொள்ளி, அடுத்த தடவை டயப்பர் போட்டுக்கோங்க!" }
+        ];
+
+        let currentQIndex = 0;
+
+        function loadQuestion() {
+            document.getElementById('resultBox').classList.remove('active');
+            
+            const noBtn = document.getElementById('noBtn');
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = '55%';
+            noBtn.style.top = 'auto';
+
+            if (currentQIndex < funnyQuestions.length) {
+                document.getElementById('qCount').innerText = `கேள்வி ${currentQIndex + 1} / 10`;
+                document.getElementById('questionText').innerText = funnyQuestions[currentQIndex].q;
+            } else {
+                // 10 கேள்விகளும் முடிந்த பின் மெயின் கார்டை மறைக்க
+                document.getElementById('mainContainer').style.display = 'none';
+                showFinalTroll(); // ஃபைனல் ட்ரோல் காட்ட
+            }
+        }
+
+        // "No" பட்டன் ஓடிப் போகும் மேஜிக்
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            playBeepSound(440, 0.1);
+        }
+
+        // "Yes" கிளிக் செய்யும் போது
+        function sayYes() {
+            const currentQ = funnyQuestions[currentQIndex];
+            document.getElementById('replyText').innerText = currentQ.r;
+            document.getElementById('resultBox').classList.add('active');
+
+            // Fun Audio Effect
+            playBeepSound(523.25, 0.15); 
+            setTimeout(() => playBeepSound(659.25, 0.15), 100); 
+            setTimeout(() => playBeepSound(783.99, 0.25), 200); 
+
+            // தமிழ் வாய்ஸ் கிண்டல் பதில்
+            speakTamil(currentQ.r);
+        }
+
+        // அடுத்த கேள்விக்கு நகர
+        function nextQuestion() {
+            currentQIndex++;
+            loadQuestion();
+        }
+
+        // --- NEW: ஃபர்ஹானுக்கான ஃபைனல் ட்ரோல் ஃபங்க்ஷன் ---
+        function showFinalTroll() {
+            const trollBox = document.getElementById('finalTrollBox');
+            trollBox.classList.add('active');
+
+            // தக் லைஃப் சவுண்ட் எஃபெக்ட் (சின்ன பீப்)
+            playBeepSound(880, 0.1);
+            setTimeout(() => playBeepSound(1046.50, 0.1), 100);
+            setTimeout(() => playBeepSound(1318.51, 0.4), 200);
+
+            // ஃபைனல் தமிழ் வாய்ஸ் வித் சிரிப்பு (Laughing Sound)
+            const finalMsg = "ஃபர்ஹான், உங்களைப் பத்தித் தெரிஞ்சுக்கத்தான் கேட்டேன், ஆனா இப்படிச் சொல்லுவீங்கன்னு எதிர்பார்க்கல! ஹாஹாஹாஹா!";
+            setTimeout(() => speakTamil(finalMsg, 1.2, 0.9), 600); // கொஞ்சம் வேகமாகவும், பிட்ச் அதிகமாகவும் (சிரிப்புக்காக)
+        }
+
+        // தமிழ் வாய்ஸ் பேசும் பொதுவான ஃபங்க்ஷன்
+        function speakTamil(text, pitch = 1.1, rate = 0.95) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // முந்தைய வாய்ஸை நிறுத்த
+                const speech = new SpeechSynthesisUtterance();
+                speech.text = text; 
+                speech.lang = 'ta-IN';
+                speech.rate = rate;
+                speech.pitch = pitch;
+
+                const voices = window.speechSynthesis.getVoices();
+                const tamilVoice = voices.find(voice => voice.lang === 'ta-IN' || voice.lang.includes('ta'));
+                if (tamilVoice) speech.voice = tamilVoice;
+
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        // சவுண்ட் ஜெனரேட்டர்
+        function playBeepSound(frequency, duration) {
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = context.createOscillator();
+                const gainNode = context.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.value = frequency;
+                
+                gainNode.gain.setValueAtTime(0.05, context.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(context.destination);
+
+                oscillator.start();
+                oscillator.stop(context.currentTime + duration);
+            } catch(e) { console.log("Audio context error"); }
+        }
+
+        // ஆரம்பத்தில் முதல் கேள்வியை லோட் செய்ய
+        window.onload = function() {
+            loadQuestion();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        };
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = function() {
+                window.speechSynthesis.getVoices();
+            };
+        }
+    </script>
+</body>
+</html>
